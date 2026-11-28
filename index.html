@@ -1,6 +1,23 @@
 <!DOCTYPE html>
 <html lang="nl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Investor Tool</title>
+<title>Investor Tool | SEC 13F &amp; marktdata</title>
+<meta name="description" content="Gratis dashboard voor SEC 13F-beleggingen, kwartaalwijzigingen van fondsen, insidertransacties, aandelenkoersen, bedrijfsresultaten en macrodata.">
+<meta name="keywords" content="SEC 13F, grote beleggers, institutionele beleggingen, insider trades, aandelenanalyse, beursdata">
+<link rel="canonical" href="https://yaro-invest.github.io/investorinfo/">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Investor Tool | SEC 13F &amp; marktdata">
+<meta property="og:description" content="Bekijk wat grote beleggers kopen en verkopen, analyseer aandelen en volg markten met gratis openbare data.">
+<meta property="og:url" content="https://yaro-invest.github.io/investorinfo/">
+<meta property="og:site_name" content="Investor Tool">
+<meta property="og:locale" content="nl_NL">
+<meta property="og:image" content="https://yaro-invest.github.io/investorinfo/og-investor-tool.jpg">
+<meta property="og:image:width" content="1408">
+<meta property="og:image:height" content="792">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Investor Tool | SEC 13F &amp; marktdata">
+<meta name="twitter:description" content="Gratis dashboard voor SEC 13F-beleggingen, insidertransacties, aandelenkoersen en marktdata.">
+<meta name="twitter:image" content="https://yaro-invest.github.io/investorinfo/og-investor-tool.jpg">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"Investor Tool","url":"https://yaro-invest.github.io/investorinfo/","applicationCategory":"FinanceApplication","operatingSystem":"Any","description":"Gratis dashboard voor SEC 13F-beleggingen, kwartaalwijzigingen van fondsen, insidertransacties, aandelenkoersen, bedrijfsresultaten en macrodata.","offers":{"@type":"Offer","price":"0","priceCurrency":"EUR"}}</script>
 <style>
 :root{--bg:#f6f7f9;--card:#fff;--tx:#14181f;--mut:#667085;--ac:#1d6fe8;--bd:#e3e6eb;--g:#0a8f4e;--r:#d1303a}
 @media(prefers-color-scheme:dark){:root{--bg:#0e1116;--card:#171b22;--tx:#e8ebf0;--mut:#8b94a3;--ac:#4c93ff;--bd:#272d38;--g:#3ccf88;--r:#ff6670}}
@@ -48,12 +65,19 @@ th{color:var(--mut);font-weight:500}.n{text-align:right}.Nieuw,.Vermeerderd,.Koo
 <div id="toasts"></div>
 
 <section id="landing">
-  <div class="hero"><h1 data-i="h_title"></h1><p data-i="h_sub"></p>
-    <div class="row" style="justify-content:center"><button class="go big" id="c1" data-i="cta1"></button><button class="go big alt" id="c2" data-i="cta2"></button></div>
-    <p class="note" style="margin-top:14px" data-i="h_note"></p></div>
-  <div class="wide"><h2 class="ctr" data-i="ft"></h2><div class="feat" id="feat"></div>
-    <div class="card authbox" id="authbox"><h2 style="margin-top:0" data-i="a_title"></h2><p class="note" data-i="a_sub"></p><div id="acc"></div></div>
-    <p class="note ctr" data-i="foot"></p></div>
+  <div class="hero"><h1 data-i="h_title">Beleggingsdata voor iedereen</h1><p data-i="h_sub">Bekijk wat grote beleggers kopen en verkopen, analyseer aandelen en volg je portefeuille met gratis openbare data.</p>
+    <div class="row" style="justify-content:center"><button class="go big" id="c1" data-i="cta1">Inloggen of account maken</button><button class="go big alt" id="c2" data-i="cta2">Probeer zonder account</button></div>
+    <p class="note" style="margin-top:14px" data-i="h_note">Gratis · Geen beleggingsadvies · Data van SEC, ECB en FRED</p></div>
+  <div class="wide"><h2 class="ctr" data-i="ft">Wat kun je met deze site?</h2><div class="feat" id="feat">
+    <div class="fc"><h3>SEC 13F-fondsen</h3><p>Bekijk kwartaalposities en veranderingen van grote beleggers.</p></div>
+    <div class="fc"><h3>Insidertransacties</h3><p>Volg gemelde aankopen en verkopen door bestuurders.</p></div>
+    <div class="fc"><h3>Aandelenkoersen</h3><p>Bekijk koersgrafieken, historische trends en gemiddelden.</p></div>
+    <div class="fc"><h3>Bedrijfsresultaten</h3><p>Verken omzet, winst, activa en schulden uit SEC-rapportages.</p></div>
+    <div class="fc"><h3>Markten en macrodata</h3><p>Volg rente, inflatie, valuta, olie en crypto.</p></div>
+    <div class="fc"><h3>Portfolio volgen</h3><p>Houd aandelenposities en resultaat bij.</p></div>
+  </div>
+    <div class="card authbox" id="authbox"><h2 style="margin-top:0" data-i="a_title">Inloggen of account maken</h2><p class="note" data-i="a_sub">Met een account staat je portefeuille veilig in de cloud.</p><div id="acc"></div></div>
+    <p class="note ctr" data-i="foot">Bronnen: SEC EDGAR, Stooq, ECB, Coinpaprika/CoinGecko en FRED. Data kan vertraagd of onvolledig zijn. Geen beleggingsadvies.</p></div>
 </section>
 
 <main id="app" hidden>

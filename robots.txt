@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://yaro-invest.github.io/investorinfo/sitemap.xml
