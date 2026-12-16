@@ -56,6 +56,7 @@ th{color:var(--mut);font-weight:500}.n{text-align:right}.Nieuw,.Vermeerderd,.Koo
 .tl{padding:5px 11px;border:1px solid var(--bd);border-radius:8px;background:var(--card);color:var(--tx);cursor:pointer;font:inherit}.tl.on{background:var(--ac);color:#fff;border-color:var(--ac)}
 .chip{display:inline-flex;align-items:center;gap:6px;padding:3px 10px;border:2px solid;border-radius:16px;font-size:13px}.chip i{width:10px;height:10px;border-radius:50%;display:inline-block}.chip b{cursor:pointer;color:var(--mut)}
 .grp{margin:8px 0 3px;font-size:12px;color:var(--mut)}#sv2{cursor:crosshair}
+.daily-card{max-width:1050px;margin:14px auto 0;padding:18px 20px;background:var(--card);border:1px solid var(--bd);border-left:5px solid var(--ac);border-radius:12px}.daily-top{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;align-items:center}.daily-card h2{margin:8px 0;font-size:clamp(19px,3vw,25px)}.daily-card p{margin:7px 0}.daily-card a{color:var(--ac)}
 .ai-box{position:fixed;right:16px;bottom:16px;z-index:40;width:min(430px,calc(100vw - 24px));max-height:min(78vh,720px);display:flex;flex-direction:column;gap:10px;background:var(--card);border:1px solid var(--bd);border-radius:14px;padding:14px;box-shadow:0 8px 30px #0004}
 .ai-head{display:flex;align-items:center;justify-content:space-between;gap:8px}.ai-head h3{margin:0}.ai-messages{min-height:120px;max-height:38vh;overflow:auto;border:1px solid var(--bd);border-radius:9px;padding:8px;background:var(--bg)}.ai-msg{white-space:pre-wrap;overflow-wrap:anywhere;padding:7px 9px;margin:5px 0;border-radius:8px;background:var(--card)}.ai-msg.user{border-left:3px solid var(--ac)}.ai-msg.assistant{border-left:3px solid var(--g)}.ai-msg.error{border-left:3px solid var(--r)}.ai-msg a{color:var(--ac);overflow-wrap:anywhere}.ai-box textarea{width:100%;resize:vertical;min-height:64px;padding:9px 12px;border:1px solid var(--bd);border-radius:8px;background:var(--bg);color:var(--tx);font:inherit}.ai-box select{width:100%}.ai-sources{font-size:12px;margin:4px 0 0 18px}.ai-privacy{max-height:90px;overflow:auto}.ai-buttons{display:flex;gap:8px;justify-content:flex-end}
 </style></head><body>
@@ -69,6 +70,7 @@ th{color:var(--mut);font-weight:500}.n{text-align:right}.Nieuw,.Vermeerderd,.Koo
 <label><input type="checkbox" id="al_sys"> <span data-i="al_sys"></span></label>
   <p class="note" data-i="al_hint"></p><div id="all"></div><button class="go sm" id="al_clr" data-i="al_clear"></button></div>
 <div id="toasts"></div>
+<section id="daily-card" class="daily-card" aria-live="polite"><div class="daily-top"><b data-i="briefing_title"></b><span id="daily-date" class="note"></span></div><h2 id="daily-headline" data-i="briefing_loading"></h2><p id="daily-summary"></p><p id="daily-why" class="note"></p><a id="daily-source" target="_blank" rel="noopener noreferrer" hidden></a><p class="note" data-i="briefing_disclaimer"></p></section>
 <section id="ai-box" class="ai-box" hidden aria-label="AI chat">
   <div class="ai-head"><h3 data-i="ai_title"></h3><button class="lk" id="ai-close" aria-label="Close">×</button></div>
   <p class="note" data-i="ai_intro"></p>
@@ -302,11 +304,42 @@ Object.assign(D,{
  ai_worker_error:['AI Worker reageert niet. Deploy worker.js en stel de AI-binding of provider-sleutels in.','AI Worker is not responding. Deploy worker.js and configure the AI binding or provider keys.','Le Worker IA ne répond pas. Déployez worker.js et configurez la liaison AI ou les clés des fournisseurs.','Der KI-Worker antwortet nicht. Deployen Sie worker.js und richten Sie die AI-Bindung oder Anbieterschlüssel ein.'],
  ai_manus_slow:['Manus is nog bezig. Probeer je vraag straks opnieuw.','Manus is still working. Try your question again shortly.','Manus travaille encore. Réessayez votre question dans un instant.','Manus arbeitet noch. Versuchen Sie es gleich erneut.']
 });
+Object.assign(D,{
+ briefing_title:['Dagelijkse beleggersbriefing','Daily investor briefing','Briefing investisseurs du jour','Tägliches Anleger-Briefing'],
+ briefing_loading:['De briefing wordt geladen…','Loading today’s briefing…','Chargement du briefing du jour…','Das heutige Briefing wird geladen…'],
+ briefing_empty:['De eerste briefing verschijnt na de volgende geplande update.','The first briefing will appear after the next scheduled update.','Le premier briefing apparaîtra après la prochaine mise à jour programmée.','Das erste Briefing erscheint nach der nächsten geplanten Aktualisierung.'],
+ briefing_error:['De briefing is tijdelijk niet beschikbaar.','The briefing is temporarily unavailable.','Le briefing est temporairement indisponible.','Das Briefing ist vorübergehend nicht verfügbar.'],
+ briefing_why:['Waarom dit relevant kan zijn:','Why this may matter:','Pourquoi cela peut compter :','Warum das relevant sein könnte:'],
+ briefing_source:['Officiële bron','Official source','Source officielle','Offizielle Quelle'],
+ briefing_updated:['Bijgewerkt','Updated','Mis à jour','Aktualisiert'],
+ briefing_disclaimer:['Automatisch samengevat uit een officiële nieuwsfeed. Controleer de bron; dit is geen beleggingsadvies.','Automatically summarized from an official news feed. Check the source; this is not investment advice.','Résumé automatiquement à partir d’un fil d’actualité officiel. Vérifiez la source ; ceci n’est pas un conseil financier.','Automatisch aus einem offiziellen Newsfeed zusammengefasst. Prüfen Sie die Quelle; dies ist keine Anlageberatung.']
+});
 const LANGS=['nl','en','fr','de'];
 let lang=new URLSearchParams(location.search).get('lang')||(()=>{try{return localStorage.getItem('lang')}catch(e){return null}})()||(navigator.language||'nl').slice(0,2);
 if(!LANGS.includes(lang))lang='nl';
 const LI=LANGS.indexOf(lang),LOC={nl:'nl-NL',en:'en-GB',fr:'fr-BE',de:'de-DE'}[lang];
 const t=k=>D[k]?D[k][LI]:k,tt=(p,v)=>D[p+v]?t(p+v):v;
+async function loadDailyBriefing(){
+  try{
+    const response=await fetch(PROXY+'/daily-briefing',{headers:{Accept:'application/json'}});
+    if(!response.ok)throw new Error('Briefing unavailable');
+    const payload=await response.json(),item=payload.briefing;
+    if(!item){$('daily-headline').textContent=t('briefing_empty');return}
+    const copy=item.translations?.[lang]||item.translations?.en||item.translations?.nl;
+    if(!copy)throw new Error('Invalid briefing');
+    $('daily-headline').textContent=copy.title;
+    $('daily-summary').textContent=copy.summary;
+    $('daily-why').textContent=`${t('briefing_why')} ${copy.why}`;
+    $('daily-date').textContent=`${t('briefing_updated')}: ${dt(item.generatedAt||item.date)}`;
+    const source=$('daily-source');
+    const u=new URL(item.sourceUrl);
+    if(u.protocol==='https:'){
+      source.href=u.href;
+      source.textContent=`${t('briefing_source')}: ${String(item.source||u.hostname)} — ${String(item.sourceTitle||'').slice(0,200)} ↗`;
+      source.hidden=false;
+    }
+  }catch{$('daily-headline').textContent=t('briefing_error')}
+}
 
 /* ===== Hulpfuncties ===== */
 const $=i=>document.getElementById(i),fmt=(n,d=0)=>(+n).toLocaleString(LOC,{maximumFractionDigits:d}),sleep=ms=>new Promise(r=>setTimeout(r,ms));
@@ -832,4 +865,5 @@ $('nh').onclick=$('logo').onclick=()=>show('landing');$('nd').onclick=$('c2').on
 $('c1').onclick=()=>$('authbox').scrollIntoView({behavior:'smooth'});
 initAiChat();
 initAuth();
+loadDailyBriefing();
 </script></body></html>
