@@ -2,7 +2,7 @@
 // Keeps the existing public-data proxy and adds authenticated AI chat routes.
 // Cloudflare Workers AI uses an AI binding; paid providers use Worker Secrets.
 const UA = "InvestorTool yaro yaro.biesmans.zakelijk@gmail.com";
-const ALLOWED = ["www.sec.gov", "data.sec.gov", "stooq.com", "fred.stlouisfed.org", "api.coinpaprika.com", "api.coingecko.com", "api.frankfurter.dev"];
+const ALLOWED = ["www.sec.gov", "data.sec.gov", "query1.finance.yahoo.com", "stooq.com", "fred.stlouisfed.org", "api.coinpaprika.com", "api.coingecko.com", "api.frankfurter.dev"];
 const SITE_ORIGIN = "https://yaro-invest.github.io";
 const SB_URL = "https://tsnmqrgvfrxnksaliiwf.supabase.co";
 const SB_KEY = "sb_publishable_2N1sy9GoWNugZhuKw4E2WA_R7lOcyMw";
