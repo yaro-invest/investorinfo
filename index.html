@@ -57,6 +57,7 @@ th{color:var(--mut);font-weight:500}.n{text-align:right}.Nieuw,.Vermeerderd,.Koo
 .chip{display:inline-flex;align-items:center;gap:6px;padding:3px 10px;border:2px solid;border-radius:16px;font-size:13px}.chip i{width:10px;height:10px;border-radius:50%;display:inline-block}.chip b{cursor:pointer;color:var(--mut)}
 .grp{margin:8px 0 3px;font-size:12px;color:var(--mut)}#sv2{cursor:crosshair}
 .daily-card{max-width:1050px;margin:14px auto 0;padding:18px 20px;background:var(--card);border:1px solid var(--bd);border-left:5px solid var(--ac);border-radius:12px}.daily-top{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;align-items:center}.daily-card h2{margin:8px 0;font-size:clamp(19px,3vw,25px)}.daily-card p{margin:7px 0}.daily-card a{color:var(--ac)}
+.daily-actions{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.saved-briefings{max-width:1050px;margin:8px auto 0}.saved-briefings summary{cursor:pointer;color:var(--ac);font-weight:600}.saved-briefing{padding:10px 0;border-bottom:1px solid var(--bd)}.saved-briefing p{margin:5px 0}
 </style><link rel="stylesheet" href="./theme.css"></head><body>
 <header class="top"><span class="logo" id="logo">📈 Investor Tool</span>
 <div class="row"><button class="lk" id="bell" title="Alerts">🔔<span class="badge" id="bn" hidden></span></button><button class="lk" id="nh" data-i="home"></button><button class="lk" id="nd" data-i="dash"></button>
@@ -68,7 +69,8 @@ th{color:var(--mut);font-weight:500}.n{text-align:right}.Nieuw,.Vermeerderd,.Koo
 <label><input type="checkbox" id="al_sys"> <span data-i="al_sys"></span></label>
   <p class="note" data-i="al_hint"></p><div id="all"></div><button class="go sm" id="al_clr" data-i="al_clear"></button></div>
 <div id="toasts"></div>
-<section id="daily-card" class="daily-card" aria-live="polite"><div class="daily-top"><b data-i="briefing_title"></b><span id="daily-date" class="note"></span></div><h2 id="daily-headline" data-i="briefing_loading"></h2><p id="daily-summary"></p><p id="daily-why" class="note"></p><a id="daily-source" target="_blank" rel="noopener noreferrer" hidden></a><p class="note" data-i="briefing_disclaimer"></p></section>
+<section id="daily-card" class="daily-card" aria-live="polite"><div class="daily-top"><b data-i="briefing_title"></b><div class="daily-actions"><span id="daily-date" class="note"></span><button id="daily-save" class="tl" type="button" hidden></button></div></div><h2 id="daily-headline" data-i="briefing_loading"></h2><p id="daily-summary"></p><p id="daily-why" class="note"></p><a id="daily-source" target="_blank" rel="noopener noreferrer" hidden></a><p class="note" data-i="briefing_disclaimer"></p></section>
+<section class="saved-briefings"><details id="saved-briefings"><summary id="saved-briefings-title"></summary><div id="saved-briefings-list"></div></details></section>
 <section id="landing">
   <div class="hero"><h1 data-i="h_title">Beleggingsdata voor iedereen</h1><p data-i="h_sub">Bekijk wat grote beleggers kopen en verkopen, analyseer aandelen en volg je portefeuille met gratis openbare data.</p>
     <div class="row" style="justify-content:center"><button class="go big" id="c1" data-i="cta1">Inloggen of account maken</button><button class="go big alt" id="c2" data-i="cta2">Probeer zonder account</button></div>
@@ -286,33 +288,37 @@ Object.assign(D,{
  briefing_why:['Waarom dit relevant kan zijn:','Why this may matter:','Pourquoi cela peut compter :','Warum das relevant sein könnte:'],
  briefing_source:['Officiële bron','Official source','Source officielle','Offizielle Quelle'],
  briefing_updated:['Bijgewerkt','Updated','Mis à jour','Aktualisiert'],
- briefing_disclaimer:['Automatisch samengevat uit een officiële nieuwsfeed. Controleer de bron; dit is geen beleggingsadvies.','Automatically summarized from an official news feed. Check the source; this is not investment advice.','Résumé automatiquement à partir d’un fil d’actualité officiel. Vérifiez la source ; ceci n’est pas un conseil financier.','Automatisch aus einem offiziellen Newsfeed zusammengefasst. Prüfen Sie die Quelle; dies ist keine Anlageberatung.']
+ briefing_disclaimer:['Automatisch samengevat uit een officiële nieuwsfeed. Controleer de bron; dit is geen beleggingsadvies.','Automatically summarized from an official news feed. Check the source; this is not investment advice.','Résumé automatiquement à partir d’un fil d’actualité officiel. Vérifiez la source ; ceci n’est pas un conseil financier.','Automatisch aus einem offiziellen Newsfeed zusammengefasst. Prüfen Sie die Quelle; dies ist keine Anlageberatung.'],
+ briefing_save:['Briefing opslaan','Save briefing','Enregistrer le briefing','Briefing speichern'],briefing_saved:['Opgeslagen','Saved','Enregistré','Gespeichert'],briefing_saved_title:['Opgeslagen briefings','Saved briefings','Briefings enregistrés','Gespeicherte Briefings'],briefing_saved_empty:['Nog geen opgeslagen briefings. Opgeslagen items staan alleen in deze browser.','No saved briefings yet. Saved items stay in this browser.','Aucun briefing enregistré. Les éléments restent dans ce navigateur.','Noch keine gespeicherten Briefings. Gespeicherte Einträge bleiben in diesem Browser.'],briefing_remove:['Verwijderen','Remove','Supprimer','Entfernen']
 });
 const LANGS=['nl','en','fr','de'];
 let lang=new URLSearchParams(location.search).get('lang')||(()=>{try{return localStorage.getItem('lang')}catch(e){return null}})()||(navigator.language||'nl').slice(0,2);
 if(!LANGS.includes(lang))lang='nl';
 const LI=LANGS.indexOf(lang),LOC={nl:'nl-NL',en:'en-GB',fr:'fr-BE',de:'de-DE'}[lang];
 const t=k=>D[k]?D[k][LI]:k,tt=(p,v)=>D[p+v]?t(p+v):v;
+let currentDailyBriefing=null;
+const savedBriefingsKey=()=>`investor.savedBriefings.${user?.id||'anonymous'}`;
+function readSavedBriefings(){try{const a=JSON.parse(localStorage.getItem(savedBriefingsKey())||'[]');return Array.isArray(a)?a.filter(x=>x&&x.item&&typeof x.id==='string'):[]}catch{return[]}}
+function renderSavedBriefings(){
+  const summary=$('saved-briefings-title'),list=$('saved-briefings-list');if(!summary||!list)return;
+  summary.textContent=`${t('briefing_saved_title')} (${readSavedBriefings().length})`;
+  const entries=readSavedBriefings();
+  list.innerHTML=entries.length?entries.map(({id,item})=>{const c=item.translations?.[lang]||item.translations?.en||item.translations?.nl||{},u=(()=>{try{const x=new URL(item.sourceUrl);return x.protocol==='https:'?x.href:''}catch{return''}})();return `<article class="saved-briefing"><b>${esc(c.title||item.sourceTitle||t('briefing_title'))}</b><p class="note">${esc(dt(item.generatedAt||item.date))} · ${esc(item.source||'')}</p><p>${esc(c.summary||'')}</p><p class="note">${esc(c.why||'')}</p>${u?`<a href="${esc(u)}" target="_blank" rel="noopener noreferrer">${esc(t('briefing_source'))} ↗</a> `:''}<button class="tl" type="button" data-remove-briefing="${esc(id)}">${esc(t('briefing_remove'))}</button></article>`}).join(''):`<p class="note">${t('briefing_saved_empty')}</p>`;
+  list.querySelectorAll('[data-remove-briefing]').forEach(btn=>btn.onclick=()=>{const next=readSavedBriefings().filter(x=>x.id!==btn.dataset.removeBriefing);try{localStorage.setItem(savedBriefingsKey(),JSON.stringify(next))}catch{}renderSavedBriefings();renderDailySave()});
+}
+function renderDailySave(){
+  const btn=$('daily-save');if(!btn)return;const id=currentDailyBriefing&&(currentDailyBriefing.generatedAt||`${currentDailyBriefing.date}|${currentDailyBriefing.sourceUrl}`),saved=id&&readSavedBriefings().some(x=>x.id===id);
+  btn.hidden=!currentDailyBriefing;btn.textContent=saved?t('briefing_saved'):t('briefing_save');btn.setAttribute('aria-pressed',String(Boolean(saved)));renderSavedBriefings();
+}
+function showDailyBriefing(item){
+  currentDailyBriefing=item;const copy=item.translations?.[lang]||item.translations?.en||item.translations?.nl;if(!copy)throw new Error('Invalid briefing');
+  $('daily-headline').textContent=copy.title;$('daily-summary').textContent=copy.summary;$('daily-why').textContent=`${t('briefing_why')} ${copy.why}`;$('daily-date').textContent=`${t('briefing_updated')}: ${dt(item.generatedAt||item.date)}`;
+  const source=$('daily-source');source.hidden=true;try{const u=new URL(item.sourceUrl);if(u.protocol==='https:'){source.href=u.href;source.textContent=`${t('briefing_source')}: ${String(item.source||u.hostname)} — ${String(item.sourceTitle||'').slice(0,200)} ↗`;source.hidden=false}}catch{}
+  renderDailySave();
+}
 async function loadDailyBriefing(){
-  try{
-    const response=await fetch(PROXY+'/daily-briefing',{headers:{Accept:'application/json'}});
-    if(!response.ok)throw new Error('Briefing unavailable');
-    const payload=await response.json(),item=payload.briefing;
-    if(!item){$('daily-headline').textContent=t('briefing_empty');return}
-    const copy=item.translations?.[lang]||item.translations?.en||item.translations?.nl;
-    if(!copy)throw new Error('Invalid briefing');
-    $('daily-headline').textContent=copy.title;
-    $('daily-summary').textContent=copy.summary;
-    $('daily-why').textContent=`${t('briefing_why')} ${copy.why}`;
-    $('daily-date').textContent=`${t('briefing_updated')}: ${dt(item.generatedAt||item.date)}`;
-    const source=$('daily-source');
-    const u=new URL(item.sourceUrl);
-    if(u.protocol==='https:'){
-      source.href=u.href;
-      source.textContent=`${t('briefing_source')}: ${String(item.source||u.hostname)} — ${String(item.sourceTitle||'').slice(0,200)} ↗`;
-      source.hidden=false;
-    }
-  }catch{$('daily-headline').textContent=t('briefing_error')}
+  renderSavedBriefings();
+  try{const response=await fetch(PROXY+'/daily-briefing',{headers:{Accept:'application/json'}});if(!response.ok)throw new Error('Briefing unavailable');const payload=await response.json(),item=payload.briefing;if(!item){$('daily-headline').textContent=t('briefing_empty');renderDailySave();return}showDailyBriefing(item)}catch{$('daily-headline').textContent=t('briefing_error');renderDailySave()}
 }
 
 /* ===== Hulpfuncties ===== */
@@ -630,7 +636,7 @@ function renderAcc(){const A=$('acc'),B=$('acc2');
     const{data,error}=await sb.auth.signUp({...c,options:{emailRedirectTo:back}});say(error?error.message:data.session?t('au_made'):t('au_mail'))};
   $('fp').onclick=async()=>{const{email}=cr();if(!email)return say(t('au_em'));const{error}=await sb.auth.resetPasswordForEmail(email,{redirectTo:back});say(error?error.message:t('au_reset'))}}
 async function initAuth(){renderAcc();if(!sb)return;const{data}=await sb.auth.getSession();user=data.session?data.session.user:null;renderAcc();if(user&&!rec)show('app');
-  sb.auth.onAuthStateChange((ev,ses)=>{user=ses?ses.user:null;if(ev==='PASSWORD_RECOVERY')rec=true;renderAcc();if(done[7])showPf()})}
+  sb.auth.onAuthStateChange((ev,ses)=>{user=ses?ses.user:null;if(ev==='PASSWORD_RECOVERY')rec=true;renderAcc();renderSavedBriefings();renderDailySave();if(done[7])showPf()})}
 
 /* ===== 10. Kopers & verkopers (spindiagram) ===== */
 let HD=null;
@@ -800,5 +806,7 @@ $('lang').value=lang;$('lang').onchange=e=>{try{localStorage.setItem('lang',e.ta
 $('nh').onclick=$('logo').onclick=()=>show('landing');$('nd').onclick=$('c2').onclick=()=>show('app');
 $('c1').onclick=()=>$('authbox').scrollIntoView({behavior:'smooth'});
 initAuth();
+renderSavedBriefings();
+const dailySaveButton=$('daily-save');dailySaveButton.onclick=()=>{if(!currentDailyBriefing)return;const id=currentDailyBriefing.generatedAt||`${currentDailyBriefing.date}|${currentDailyBriefing.sourceUrl}`,saved=readSavedBriefings(),exists=saved.some(x=>x.id===id),next=exists?saved.filter(x=>x.id!==id):[{id,item:currentDailyBriefing},...saved].slice(0,40);try{localStorage.setItem(savedBriefingsKey(),JSON.stringify(next));renderDailySave()}catch{dailySaveButton.textContent=t('briefing_error')}};
 loadDailyBriefing();
 </script><script src="enhancements.js"></script><script src="research-workspace.js"></script><script src="portfolio-lab.js"></script></body></html>
