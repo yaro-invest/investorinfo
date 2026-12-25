@@ -1,0 +1,15 @@
+name = "investor"
+main = "worker.js"
+compatibility_date = "2026-12-25"
+account_id = "0c46652d5abba6ccf9b4c0c24ec91939"
+workers_dev = true
+
+[ai]
+binding = "AI"
+
+[[kv_namespaces]]
+binding = "DAILY_BRIEFING"
+id = "a2319c8a0fe5440a8f2b1b5a830f2818"
+
+[triggers]
+crons = ["0 */6 * * *"]
